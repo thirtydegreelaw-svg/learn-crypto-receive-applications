@@ -2,9 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" href="/assets/favicon.ico" sizes="16x16 32x32 48x48 256x256">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 
 <title>Live Webinar Registration - Crypto Academy</title>
 
@@ -300,13 +303,12 @@
 
             <h3>Complete Your Payment</h3>
 
-            <p>Your registration details have been saved.</p>
+            <p>Your registration details are ready for secure payment.</p>
 
             <strong>₹299</strong>
 
             <p class="notice">
-                Razorpay payment gateway is not connected yet.
-                Your seat will be confirmed only after verified payment.
+                Pay securely through Razorpay. Your seat is confirmed after payment is verified.
             </p>
 
             <button
@@ -464,6 +466,30 @@ document.addEventListener('click', (event) => {
     }
 });
 let pending = null;
+const paymentStorageKey = 'lca-webinar-payment-v1';
+let paymentState = null;
+try { paymentState = JSON.parse(sessionStorage.getItem(paymentStorageKey) || 'null'); } catch (_) {}
+function newUuid() { return crypto.randomUUID(); }
+function newStatusToken() {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+function ensurePaymentState() {
+    if (!paymentState) paymentState = { submission_key: newUuid(), attempt_key: newUuid(), status_token: newStatusToken(), registration_reference: 'LCA-' + newUuid() };
+    sessionStorage.setItem(paymentStorageKey, JSON.stringify(paymentState));
+}
+const payButton = document.getElementById('payNowBtn');
+const successMsg = document.getElementById('successMsg');
+let statusTimer = null;
+async function refreshPaymentStatus() {
+    if (!paymentState) return;
+    const { data, error } = await supabase.functions.invoke('get-webinar-payment-status', { body: { registration_reference: paymentState.registration_reference, status_token: paymentState.status_token } });
+    if (error) return;
+    if (data?.status === 'Paid') {
+        clearInterval(statusTimer); payButton.disabled = true; payButton.textContent = 'Payment Verified';
+        successMsg.textContent = 'Payment verified. Your webinar seat is confirmed.'; successMsg.classList.add('show');
+    } else if (data?.status === 'Needs Review') { payButton.disabled = true; payButton.textContent = 'Payment Under Review'; }
+}
 
 
 // STEP 1: Review Form
@@ -514,68 +540,41 @@ document.getElementById('editDetails')
 });
 
 
-// STEP 3: Save Registration in Supabase
-
-confirmButton.addEventListener('click', async function() {
-
+// STEP 3: Save the reviewed values for secure server-side reservation.
+confirmButton.addEventListener('click', function() {
     if (!pending) return;
-
-    confirmButton.disabled = true;
-
-    confirmButton.textContent = 'Saving Registration...';
-
-    try {
-
-        const { error } = await supabase
-            .from('webinar_registrations')
-            .insert([{
-                full_name: pending.fullName,
-                mobile: pending.mobile,
-                email: pending.email,
-                address: pending.address
-            }]);
-
-        if (error) {
-            throw error;
-        }
-
-        // Registration Saved Successfully
-
-        form.style.display = 'none';
-
-        reviewBox.style.display = 'none';
-
-        paymentBox.classList.add('show');
-
-        const successMsg = document.getElementById('successMsg');
-
-        successMsg.textContent =
-            'Your registration has been successfully saved in our database.';
-
-        successMsg.classList.add('show');
-
-        pending = null;
-
-        paymentBox.scrollIntoView({
-            behavior:'smooth',
-            block:'center'
-        });
-
-    } catch (error) {
-
-        console.error('Supabase Error:', error);
-
-        alert(
-            'Registration Save Failed: ' + error.message
-        );
-
-        confirmButton.disabled = false;
-
-        confirmButton.textContent = 'Confirm Registration';
-
-    }
-
+    ensurePaymentState();
+    paymentState.registration = { full_name: pending.fullName, mobile: pending.mobile, email: pending.email, address: pending.address };
+    sessionStorage.setItem(paymentStorageKey, JSON.stringify(paymentState));
+    form.style.display = 'none'; reviewBox.style.display = 'none'; paymentBox.classList.add('show');
+    successMsg.textContent = 'Details ready. Complete payment to confirm your seat.';
+    successMsg.classList.add('show'); pending = null;
+    paymentBox.scrollIntoView({ behavior:'smooth', block:'center' });
 });
+
+payButton.addEventListener('click', async () => {
+    if (!paymentState?.registration) { alert('Please complete the registration details first.'); return; }
+    payButton.disabled = true; payButton.textContent = 'Preparing Secure Payment...';
+    try {
+        const { data, error } = await supabase.functions.invoke('create-webinar-payment', { body: { ...paymentState, registration: paymentState.registration } });
+        if (error) throw error;
+        if (data?.status === 'Paid') { await refreshPaymentStatus(); return; }
+        if (data?.status === 'Needs Review' || !data?.payment_url) {
+            payButton.textContent = 'Payment Requires Review'; await refreshPaymentStatus(); return;
+        }
+        const url = new URL(data.payment_url);
+        if (url.protocol !== 'https:') throw new Error('Invalid payment URL');
+        payButton.disabled = false; payButton.textContent = 'Continue to Razorpay — ₹299';
+        window.location.assign(url.href);
+    } catch (error) {
+        console.error('Payment setup failed:', error); payButton.disabled = false;
+        payButton.textContent = 'Retry Payment Setup — ₹299';
+        alert('Payment setup is unavailable. Retrying will safely reuse this payment attempt.');
+    }
+});
+
+if (paymentState?.registration) { form.style.display = 'none'; paymentBox.classList.add('show'); }
+if (paymentState) { refreshPaymentStatus(); statusTimer = setInterval(refreshPaymentStatus, 5000); }
 
 </script>
 
