@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<title>Live Webinar Registration - Crypto Academy</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+.webinar-wrap {
+    max-width:760px;
+    margin:48px auto;
+    padding:0 22px;
+}
+
+.webinar-banner {
+    padding:30px;
+    border:1px solid var(--border);
+    border-radius:22px;
+    background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(34,211,238,.10));
+    margin-bottom:24px;
+}
+
+.webinar-banner h1 {
+    font-size:clamp(2rem,5vw,3rem);
+    line-height:1.12;
+    margin:12px 0;
+}
+
+.fee {
+    font-size:2.2rem;
+    font-weight:900;
+    color:#f6c453;
+    margin-top:12px;
+}
+
+.registration-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:28px;
+}
+
+.registration-form {
+    display:grid;
+    gap:18px;
+    margin-top:22px;
+}
+
+.registration-form label {
+    display:block;
+    margin-bottom:7px;
+    font-weight:650;
+}
+
+.registration-form input,
+.registration-form textarea {
+    width:100%;
+    font:inherit;
+    color:var(--text);
+    background:#0b101b;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+    outline:none;
+}
+
+.registration-form input:focus,
+.registration-form textarea:focus {
+    border-color:var(--accent2);
+}
+
+.registration-form textarea {
+    min-height:90px;
+    resize:vertical;
+}
+
+.payment-box {
+    display:none;
+    margin-top:22px;
+    padding:20px;
+    border:1px solid rgba(246,196,83,.45);
+    border-radius:14px;
+    background:rgba(246,196,83,.07);
+}
+
+.payment-box.show {
+    display:block;
+}
+
+.payment-box strong {
+    font-size:2rem;
+    color:#f6c453;
+}
+
+.success-msg {
+    display:none;
+    margin-top:16px;
+    padding:14px;
+    border-radius:12px;
+    background:rgba(34,197,94,.12);
+    color:#86efac;
+}
+
+.success-msg.show {
+    display:block;
+}
+
+.notice {
+    font-size:.85rem;
+    color:var(--muted);
+    margin-top:12px;
+}
+
+#reviewDetails {
+    white-space:pre-line;
+    line-height:1.9;
+    overflow-wrap:anywhere;
+}
+
+@media(max-width:560px) {
+    .registration-card,
+    .webinar-banner {
+        padding:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="nav">
+    <a href="index.html" class="brand">
+        <span class="brand-mark">₿</span>
+        <span>Crypto<em>Academy</em></span>
+    </a>
+
+    <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm" href="index.html">
+            Back to Home
+        </a>
+    </div>
+</header>
+
+<main class="webinar-wrap">
+
+    <section class="webinar-banner">
+        <span class="eyebrow">Special Live Learning Session</span>
+
+        <h1>Learn Crypto, Blockchain & Web3</h1>
+
+        <p>
+            Join our live educational webinar and understand
+            Cryptocurrency, Bitcoin, Blockchain, Web3 and DeFi.
+        </p>
+
+        <div class="fee">
+            ₹299
+            <span style="font-size:14px;color:var(--muted)">
+                One-time registration
+            </span>
+        </div>
+    </section>
+
+    <section class="registration-card">
+
+        <span class="eyebrow">Participant Details</span>
+
+        <h2>Register for the Live Webinar</h2>
+
+        <p>
+            Fill in your details and review them before confirmation.
+        </p>
+
+        <!-- Registration Form -->
+
+        <form class="registration-form" id="webinarForm">
+
+            <div class="field">
+                <label for="fullName">Full Name *</label>
+                <input
+                    id="fullName"
+                    name="fullName"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="mobile">Mobile Number *</label>
+                <input
+                    id="mobile"
+                    name="mobile"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="Enter mobile number"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="email">Gmail ID *</label>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@gmail.com"
+                    required
+                >
+            </div>
+
+            
+<div class="field">
+    <label for="address">Full Address *</label>
+
+    <textarea
+        id="address"
+        name="address"
+        autocomplete="off"
+        placeholder="Start typing your address..."
+        required
+    ></textarea>
+
+    <div id="addressSuggestions"
+         style="display:none;background:#1b2233;
+                border:1px solid #344054;border-radius:10px;
+                margin-top:6px;overflow:hidden">
+    </div>
+
+    <small id="addressStatus" class="notice">
+        Type your area, city or PIN code to see suggestions.
+    </small>
+</div>
+
+
+            <button
+                class="btn btn-primary btn-block"
+                type="submit"
+            >
+                Review Details
+            </button>
+
+        </form>
+
+        <!-- Confirmation Section -->
+
+        <section
+            id="reviewBox"
+            class="payment-box"
+        >
+
+            <span class="eyebrow">Step 2 - Confirm Details</span>
+
+            <h3>Please Check Your Information</h3>
+
+            <div id="reviewDetails"></div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+
+                <button
+                    class="btn btn-ghost"
+                    type="button"
+                    id="editDetails"
+                >
+                    Edit Details
+                </button>
+
+                <button
+                    class="btn btn-primary"
+                    type="button"
+                    id="confirmRegistration"
+                >
+                    Confirm Registration
+                </button>
+
+            </div>
+
+            <p class="notice">
+                Please verify your information before confirming.
+            </p>
+
+        </section>
+
+        <!-- Payment Section -->
+
+        <section
+            class="payment-box"
+            id="paymentBox"
+        >
+
+            <span class="eyebrow">Step 3 - Payment</span>
+
+            <h3>Complete Your Payment</h3>
+
+            <p>Your registration details are ready for secure payment.</p>
+
+            <strong>₹299</strong>
+
+            <p class="notice">
+                Pay securely through Razorpay. Your seat is confirmed after payment is verified.
+            </p>
+
+            <button
+    id="payNowBtn"
+    class="btn btn-webinar btn-block"
+    type="button"
+    style="background:#3395ff;color:white;"
+>
+    Pay ₹299 Securely
+</button>
+
+        </section>
+
+        <div
+            class="success-msg"
+            id="successMsg"
+            role="status"
+        >
+            Registration successfully saved!
+        </div>
+
+        <p class="notice">
+            Your information is submitted to our registration database.
+        </p>
+
+    </section>
+
+</main>
+
+<!-- Supabase Connection -->
+
+<script type="module">
+
+import { supabase } from './js/supabase.js';
+
+const form = document.getElementById('webinarForm');
+
+const reviewBox = document.getElementById('reviewBox');
+
+const paymentBox = document.getElementById('paymentBox');
+
+const reviewDetails = document.getElementById('reviewDetails');
+
+const confirmButton = document.getElementById('confirmRegistration');
+
+
+// ADDRESS AUTOCOMPLETE - OpenStreetMap Photon
+const addressInput = document.getElementById('address');
+const suggestionBox = document.getElementById('addressSuggestions');
+const addressStatus = document.getElementById('addressStatus');
+
+let addressTimer;
+let addressController;
+
+addressInput.addEventListener('input', () => {
+    clearTimeout(addressTimer);
+
+    const query = addressInput.value.trim();
+
+    suggestionBox.innerHTML = '';
+    suggestionBox.style.display = 'none';
+
+    if (query.length < 3) {
+        addressStatus.textContent = 'Type at least 3 characters.';
+        return;
+    }
+
+    addressStatus.textContent = 'Searching addresses...';
+
+    addressTimer = setTimeout(async () => {
+        try {
+            if (addressController) addressController.abort();
+            addressController = new AbortController();
+
+            const url =
+                'https://photon.komoot.io/api/?q=' +
+                encodeURIComponent(query) +
+                '&limit=6&lang=en';
+
+            const response = await fetch(url, {
+                signal: addressController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error('Address search unavailable');
+            }
+
+            const result = await response.json();
+            const places = result.features || [];
+
+            suggestionBox.innerHTML = '';
+
+            if (!places.length) {
+                addressStatus.textContent = 'No address suggestions found.';
+                return;
+            }
+
+            places.forEach(place => {
+                const p = place.properties || {};
+
+                const parts = [
+                    p.name,
+                    p.street,
+                    p.district,
+                    p.city || p.locality,
+                    p.state,
+                    p.postcode,
+                    p.country
+                ].filter((v, i, a) =>
+                    v && a.indexOf(v) === i
+                );
+
+                const fullAddress = parts.join(', ');
+
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.textContent = fullAddress;
+
+                item.style.cssText =
+                    'display:block;width:100%;padding:12px;' +
+                    'text-align:left;background:transparent;' +
+                    'color:inherit;border:0;border-bottom:1px solid #344054;' +
+                    'cursor:pointer;font-size:14px;';
+
+                item.addEventListener('click', () => {
+                    addressInput.value = fullAddress;
+                    suggestionBox.innerHTML = '';
+                    suggestionBox.style.display = 'none';
+                    addressStatus.textContent = 'Address selected successfully.';
+                });
+
+                suggestionBox.appendChild(item);
+            });
+
+            suggestionBox.style.display = 'block';
+            addressStatus.textContent = 'Select your address from the suggestions.';
+
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+
+            console.error('Address search error:', error);
+            addressStatus.textContent =
+                'Address search failed. You can type your address manually.';
+        }
+    }, 500);
+});
+
+// Hide suggestions when clicking outside
+document.addEventListener('click', (event) => {
+    if (
+        !addressInput.contains(event.target) &&
+        !suggestionBox.contains(event.target)
+    ) {
+        suggestionBox.style.display = 'none';
+    }
+});
+let pending = null;
+const paymentStorageKey = 'lca-webinar-payment-v1';
+let paymentState = null;
+try { paymentState = JSON.parse(sessionStorage.getItem(paymentStorageKey) || 'null'); } catch (_) {}
+function newUuid() { return crypto.randomUUID(); }
+function newStatusToken() {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+function ensurePaymentState() {
+    if (!paymentState) paymentState = { submission_key: newUuid(), attempt_key: newUuid(), status_token: newStatusToken(), registration_reference: 'LCA-' + newUuid() };
+    sessionStorage.setItem(paymentStorageKey, JSON.stringify(paymentState));
+}
+const payButton = document.getElementById('payNowBtn');
+const successMsg = document.getElementById('successMsg');
+let statusTimer = null;
+async function refreshPaymentStatus() {
+    if (!paymentState) return;
+    const { data, error } = await supabase.functions.invoke('get-webinar-payment-status', { body: { registration_reference: paymentState.registration_reference, status_token: paymentState.status_token } });
+    if (error) return;
+    if (data?.status === 'Paid') {
+        clearInterval(statusTimer); payButton.disabled = true; payButton.textContent = 'Payment Verified';
+        successMsg.textContent = 'Payment verified. Your webinar seat is confirmed.'; successMsg.classList.add('show');
+    } else if (data?.status === 'Needs Review') { payButton.disabled = true; payButton.textContent = 'Payment Under Review'; }
+}
+
+
+// STEP 1: Review Form
+
+form.addEventListener('submit', function(e) {
+
+    e.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const values = new FormData(form);
+
+    pending = {
+        fullName: values.get('fullName').trim(),
+        mobile: values.get('mobile').trim(),
+        email: values.get('email').trim(),
+        address: values.get('address').trim()
+    };
+
+    reviewDetails.textContent =
+        'Name: ' + pending.fullName + '\n' +
+        'Mobile: ' + pending.mobile + '\n' +
+        'Email: ' + pending.email + '\n' +
+        'Address: ' + pending.address;
+
+    reviewBox.style.display = 'block';
+
+    reviewBox.scrollIntoView({
+        behavior:'smooth',
+        block:'center'
+    });
+
+});
+
+
+// STEP 2: Edit Details
+
+document.getElementById('editDetails')
+.addEventListener('click', function() {
+
+    reviewBox.style.display = 'none';
+
+    form.scrollIntoView({
+        behavior:'smooth',
+        block:'center'
+    });
+
+});
+
+
+// STEP 3: Save the reviewed values for secure server-side reservation.
+confirmButton.addEventListener('click', function() {
+    if (!pending) return;
+    ensurePaymentState();
+    paymentState.registration = { full_name: pending.fullName, mobile: pending.mobile, email: pending.email, address: pending.address };
+    sessionStorage.setItem(paymentStorageKey, JSON.stringify(paymentState));
+    form.style.display = 'none'; reviewBox.style.display = 'none'; paymentBox.classList.add('show');
+    successMsg.textContent = 'Details ready. Complete payment to confirm your seat.';
+    successMsg.classList.add('show'); pending = null;
+    paymentBox.scrollIntoView({ behavior:'smooth', block:'center' });
+});
+
+payButton.addEventListener('click', async () => {
+    if (!paymentState?.registration) { alert('Please complete the registration details first.'); return; }
+    payButton.disabled = true; payButton.textContent = 'Preparing Secure Payment...';
+    try {
+        const { data, error } = await supabase.functions.invoke('create-webinar-payment', { body: { ...paymentState, registration: paymentState.registration } });
+        if (error) throw error;
+        if (data?.status === 'Paid') { await refreshPaymentStatus(); return; }
+        if (data?.status === 'Needs Review' || !data?.payment_url) {
+            payButton.textContent = 'Payment Requires Review'; await refreshPaymentStatus(); return;
+        }
+        const url = new URL(data.payment_url);
+        if (url.protocol !== 'https:') throw new Error('Invalid payment URL');
+        payButton.disabled = false; payButton.textContent = 'Continue to Razorpay — ₹299';
+        window.location.assign(url.href);
+    } catch (error) {
+        console.error('Payment setup failed:', error); payButton.disabled = false;
+        payButton.textContent = 'Retry Payment Setup — ₹299';
+        alert('Payment setup is unavailable. Retrying will safely reuse this payment attempt.');
+    }
+});
+
+if (paymentState?.registration) { form.style.display = 'none'; paymentBox.classList.add('show'); }
+if (paymentState) { refreshPaymentStatus(); statusTimer = setInterval(refreshPaymentStatus, 5000); }
+
+</script>
+
+</body>
+</html>
